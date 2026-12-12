@@ -1,0 +1,162 @@
+/* الأساسيات */
+body {
+  margin: 0;
+  font-family: Tahoma, Arial, sans-serif;
+  background: #f3f4f6;
+  font-size: 17px;
+}
+
+/* حاوية الصفحة */
+.page {
+  max-width: 480px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+/* المكونات المشتركة */
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.empty {
+  text-align: center;
+  color: #6b7280;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.input:placeholder-shown {
+  border-color: #ef4444;
+}
+
+.input:focus {
+  border-color: #2563eb;
+  outline: none;
+}
+
+.btn {
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.count {
+  color: #374151;
+  font-size: 14px;
+  margin: 16px 0 8px;
+}
+
+/* هيدر الصفحة */
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-head h1 {
+  margin: 0;
+}
+
+.link-btn {
+  color: #2563eb;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* الفلتر */
+.filters {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+
+.filters button {
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #374151;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.filters button.on {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+/* الكارت */
+.item {
+  margin-bottom: 12px;
+}
+
+.item.done strong,
+.item.done p{
+  opacity: 0.6;
+}
+
+.item-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.date {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+/* الأزرار */
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.toggle {
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.toggle.done {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.del {
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  background: #fee2e2;
+  color: #991b1b;
+}

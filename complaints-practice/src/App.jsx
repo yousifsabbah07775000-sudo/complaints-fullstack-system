@@ -1,14 +1,19 @@
-import { useState, useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
+import { useState, useEffect, useContext } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
 import HomePage from "./pages/HomePage";
 import DetailPage from "./pages/DetailPage";
 import DonePage from "./pages/DonePage";
+import LoginPage from "./pages/LoginPage";
 import { ComplaintsContext } from "./ComplaintsContext";
+import { AuthContext } from "./AuthContext";
 import axios from "axios";
 
 function App() {
   const [complaints, setComplaints] = useState([]);
   const [filter, setFilter] = useState("all");
+  const { token, logout } = useContext(AuthContext);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const visible = complaints.filter((c) => {
     if (filter === "all") return true;
@@ -17,36 +22,46 @@ function App() {
   });
 
   useEffect(() => {
+    setLoading(true);
+    setError("");
+
+    if (!token) {
+      setComplaints([]);
+      setLoading(false);
+      return;
+    }
+
     async function getComplaints() {
       try {
-        const res = await axios.get("http://localhost:3000/complaints");
+        const res = await axios.get("http://localhost:3000/complaints", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         setComplaints(res.data);
       } catch (err) {
-        console.log(err);
+        if (err.response?.status === 401 || err.response?.status === 403) {
+          logout();
+        }
+        setError("فشل جلب الشكاوي من السيرفر");
+      } finally {
+        setLoading(false);
       }
     }
     getComplaints();
-  }, []);
+  }, [token]);
 
   const addComplaint = async (newComplaintInfo) => {
     try {
-      const res = await fetch("http://localhost:3000/complaints", {
-        method: "POST",
-        body: JSON.stringify({
+      const res = await axios.post(
+        "http://localhost:3000/complaints",
+        {
           name: newComplaintInfo.name,
           text: newComplaintInfo.text,
-        }),
-        headers: {
-          "Content-Type": "application/json; charset=UTF-8",
         },
-      });
-
-      if (!res.ok) {
-        throw new Error("خطأ في إرسال البيانات");
-      }
-
-      const newComplaint = await res.json();
-      setComplaints([newComplaint, ...complaints]);
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+      setComplaints([res.data, ...complaints]);
     } catch (err) {
       console.log(err);
     }
@@ -54,12 +69,9 @@ function App() {
 
   const deleteComplaint = async (id) => {
     try {
-      const res = await fetch(`http://localhost:3000/complaints/${id}`, {
-        method: "DELETE",
+      await axios.delete(`http://localhost:3000/complaints/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) {
-        throw new Error("فشل حذف الشكوي");
-      }
       setComplaints(complaints.filter((c) => c.id !== id));
     } catch (err) {
       console.log(err);
@@ -68,13 +80,19 @@ function App() {
 
   const toggleDone = async (id) => {
     try {
-      const res = await axios.patch(`http://localhost:3000/complaints/${id}`);
-
+      const res = await axios.patch(
+        `http://localhost:3000/complaints/${id}`,
+        {},
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
       setComplaints(complaints.map((c) => (c.id === id ? res.data : c)));
     } catch (err) {
       console.log(err);
     }
   };
+
   return (
     <ComplaintsContext.Provider
       value={{
@@ -84,31 +102,49 @@ function App() {
     >
       <Routes>
         <Route
+          path="/login"
+          element={token ? <Navigate to="/" /> : <LoginPage />}
+        />
+        <Route
           path="/"
           element={
-            <HomePage
-              complaints={visible}
-              filter={filter}
-              onFilterChange={setFilter}
-              onAdd={addComplaint}
-              onDelete={deleteComplaint}
-              onToggleDone={toggleDone}
-            />
+            token ? (
+              <HomePage
+                onAdd={addComplaint}
+                filter={filter}
+                onFilterChange={setFilter}
+                loading = {loading}
+                error = {error}
+                complaints={visible}
+              />
+            ) : (
+              <Navigate to="/login" />
+            )
           }
         />
         <Route
           path="/complaint/:id"
           element={
-            <DetailPage
-              complaints={complaints}
-              onDelete={deleteComplaint}
-              onToggleDone={toggleDone}
-            />
+            token ? (
+              <DetailPage
+                complaints={complaints}
+                onDelete={deleteComplaint}
+                onToggleDone={toggleDone}
+              />
+            ) : (
+              <Navigate to="/login" />
+            )
           }
         />
         <Route
           path="/done"
-          element={<DonePage complaints={complaints.filter((c) => c.done)} />}
+          element={
+            token ? (
+              <DonePage complaints={complaints.filter((c) => c.done)} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
         />
       </Routes>
     </ComplaintsContext.Provider>

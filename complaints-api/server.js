@@ -3,17 +3,18 @@ const cors = require("cors");
 const { Pool } = require("pg");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+require("dotenv").config();
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
 const pool = new Pool({
-  user: "postgres",
-  host: "localhost",
-  database: "complaints_db",
-  password: "1234",
-  port: 5432,
+  user: process.env.DB_USER,
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  password: process.env.DB_PASSWORD,
+  port: process.env.DB_PORT,
 });
 
 app.post("/register", async (req, res) => {
@@ -27,7 +28,7 @@ app.post("/register", async (req, res) => {
     const user = users.rows[0];
     const token = jwt.sign(
       { id: user.id, role: user.role },
-      "complaints_secret_key_2026",
+      process.env.JWT_SECRET,
       { expiresIn: "1d" },
     );
     res.status(201).json({ token, user });
@@ -52,7 +53,7 @@ app.post("/login", async (req, res) => {
     }
     const token = jwt.sign(
       { id: user.id, role: user.role },
-      "complaints_secret_key_2026",
+      process.env.JWT_SECRET,
       { expiresIn: "1d" },
     );
     res.status(200).json({
@@ -78,7 +79,7 @@ function verifyToken(req, res, next) {
   }
 
   try {
-    const decodedToken = jwt.verify(token, "complaints_secret_key_2026");
+    const decodedToken = jwt.verify(token, process.env.JWT_SECRET);
     req.userToken = decodedToken;
     next();
   } catch (err) {

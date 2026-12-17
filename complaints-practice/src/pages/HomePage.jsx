@@ -1,26 +1,47 @@
+import { useContext } from "react";
 import { Link } from "react-router-dom";
 import ComplaintForm from "../components/ComplaintForm";
 import ComplaintList from "../components/ComplaintList";
 import FilterBar from "../components/FilterBar";
+import { AuthContext } from "../AuthContext";
 
 function HomePage({
-  complaints,
+  onAdd,
   filter,
   onFilterChange,
-  onAdd
+  loading,
+  error,
+  complaints,
 }) {
+  const { user, logout } = useContext(AuthContext);
+
   return (
     <div className="page" dir="rtl">
-      <h1>الشكاوى</h1>
+      <div className="page-head" style={{ marginBottom: "16px" }}>
+        <div>
+          <h1>الشكاوى</h1>
+          <span style={{ fontSize: "13px", color: "#6b7280" }}>
+            أهلاً يا {user?.name} ({user?.role === "admin" ? "مدير" : "مستخدم"})
+          </span>
+        </div>
+        <button className="del" onClick={logout}>
+          تسجيل خروج
+        </button>
+      </div>
       <ComplaintForm onAdd={onAdd} />
-
       <FilterBar value={filter} onChange={onFilterChange} />
-      <p className="count">عدد الشكاوى: {complaints.length}</p>
 
-      <ComplaintList
-        complaints={complaints}
-      />
-      <Link to="/done" className="link-btn">الشكاوي اللي اتحلت</Link>
+      {loading ? (
+        <p>جاري تحميل الشكاوى...</p>
+      ) : error ? (
+        <p style={{ color: "red" }}>{error}</p>
+      ) : (
+        <ComplaintList complaints={complaints} />
+      )}
+
+      <Link to="/done" className="link-btn">
+        الشكاوي اللي اتحلت
+      </Link>
     </div>
   );
 }

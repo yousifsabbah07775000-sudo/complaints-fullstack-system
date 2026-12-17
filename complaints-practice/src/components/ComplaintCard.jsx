@@ -1,9 +1,14 @@
 import { Link } from "react-router-dom";
 import { useContext } from "react";
 import { ComplaintsContext } from "../ComplaintsContext";
+import { AuthContext } from "../AuthContext";
 
 function ComplaintCard({ complaint }) {
   const { onDelete, onToggleDone } = useContext(ComplaintsContext);
+  const { user } = useContext(AuthContext);
+
+  const isAdmin = user?.role === "admin";
+  const canDelete = isAdmin || complaint.user_id === user?.id;
 
   return (
     <div className={`card item${complaint.done ? " done" : ""}`}>
@@ -15,15 +20,19 @@ function ComplaintCard({ complaint }) {
       </div>
       <p>{complaint.text}</p>
       <div className="actions">
-        <button
-          className={`toggle ${complaint.done ? "done" : ""}`}
-          onClick={() => onToggleDone(complaint.id)}
-        >
-          {complaint.done ? "رجّعها" : "اتحلت"}
-        </button>
-        <button className="del" onClick={() => onDelete(complaint.id)}>
-          حذف
-        </button>
+        {isAdmin && (
+          <button
+            className={`toggle ${complaint.done ? "done" : ""}`}
+            onClick={() => onToggleDone(complaint.id)}
+          >
+            {complaint.done ? "رجّعها" : "اتحلت"}
+          </button>
+        )}
+        {canDelete && (
+          <button className="del" onClick={() => onDelete(complaint.id)}>
+            حذف
+          </button>
+        )}
       </div>
     </div>
   );

@@ -1,12 +1,21 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { AuthContext } from "../AuthContext";
 
-function DetailPage({ complaints, onToggleDone, onDelete }) {
+function DetailPage({ onToggleDone, onDelete }) {
   const { id } = useParams();
   const { user } = useContext(AuthContext);
-  const complaint = complaints.find((c) => c.id === Number(id));
-
+  const [complaint, setComplaint] = useState({});
+  const toggleDone = async (id) => {
+    try {
+      const res = await axios.get(`http://localhost:3000/complaints/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setComplaint(res.data);
+    } catch (err) {
+      console.log(err);
+    }
+  };
   if (!complaint) {
     return (
       <div className="page" dir="rtl">

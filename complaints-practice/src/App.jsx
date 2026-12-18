@@ -11,15 +11,23 @@ import axios from "axios";
 function App() {
   const [complaints, setComplaints] = useState([]);
   const [filter, setFilter] = useState("all");
+  const [page, setPage] = useState(1);
   const { token, logout } = useContext(AuthContext);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const visible = complaints.filter((c) => {
-    if (filter === "all") return true;
-    if (filter === "open") return !c.done;
-    return c.done;
-  });
+  const params = new URLSearchParams();
+  if (filter !== "all") {
+    params.append("done", filter);
+  }
+  params.append("page", page);
+  params.append("limit", 5);
+
+
+  const queryString = params.toString();
+  const url = queryString
+    ? `http://localhost:3000/complaints?${queryString}`
+    : "http://localhost:3000/complaints";
 
   useEffect(() => {
     setLoading(true);
@@ -33,7 +41,7 @@ function App() {
 
     async function getComplaints() {
       try {
-        const res = await axios.get("http://localhost:3000/complaints", {
+        const res = await axios.get(url, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setComplaints(res.data);
@@ -47,7 +55,7 @@ function App() {
       }
     }
     getComplaints();
-  }, [token]);
+  }, [token, filter, page]);
 
   const addComplaint = async (newComplaintInfo) => {
     try {
@@ -98,6 +106,8 @@ function App() {
       value={{
         onDelete: deleteComplaint,
         onToggleDone: toggleDone,
+        page: page,
+        setPage: setPage,
       }}
     >
       <Routes>
@@ -113,9 +123,11 @@ function App() {
                 onAdd={addComplaint}
                 filter={filter}
                 onFilterChange={setFilter}
-                loading = {loading}
-                error = {error}
+                loading={loading}
+                error={error}
                 complaints={visible}
+                page={page}
+                setPage={setPage}
               />
             ) : (
               <Navigate to="/login" />
@@ -140,7 +152,11 @@ function App() {
           path="/done"
           element={
             token ? (
-              <DonePage complaints={complaints.filter((c) => c.done)} />
+              <DonePage
+                complaints={complaints.filter((c) => c.done)}
+                page={page}
+                setPage={setPage}
+              />
             ) : (
               <Navigate to="/login" />
             )

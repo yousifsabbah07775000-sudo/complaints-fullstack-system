@@ -4,7 +4,7 @@ import ComplaintForm from "../components/ComplaintForm";
 import ComplaintList from "../components/ComplaintList";
 import FilterBar from "../components/FilterBar";
 import { AuthContext } from "../AuthContext";
-
+import { ComplaintsContext } from "../ComplaintsContext";
 function HomePage({
   onAdd,
   filter,
@@ -14,7 +14,7 @@ function HomePage({
   complaints,
 }) {
   const { user, logout } = useContext(AuthContext);
-
+  const { page, setPage } = useContext(ComplaintsContext);
   return (
     <div className="page" dir="rtl">
       <div className="page-head" style={{ marginBottom: "16px" }}>
@@ -38,7 +38,20 @@ function HomePage({
       ) : (
         <ComplaintList complaints={complaints} />
       )}
+      <div>
+        <button disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
+          السابق
+        </button>
 
+        <span>صفحة {page}</span>
+
+        <button
+          disabled={complaints.length < 5}
+          onClick={() => setPage((p) => p + 1)}
+        >
+          التالي
+        </button>
+      </div>
       <Link to="/done" className="link-btn">
         الشكاوي اللي اتحلت
       </Link>

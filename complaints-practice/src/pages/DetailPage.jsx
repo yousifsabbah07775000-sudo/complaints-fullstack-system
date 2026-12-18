@@ -1,16 +1,21 @@
 import { useContext, useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { AuthContext } from "../AuthContext";
 import axios from "axios";
 
-function DetailPage({ onToggleDone, onDelete }) {
+function DetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { token, user } = useContext(AuthContext);
+
   const [complaint, setComplaint] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    setLoading(true);
+    setError("");
+
     async function getComplaint() {
       try {
         const res = await axios.get(`http://localhost:3000/complaints/${id}`, {
@@ -18,26 +23,66 @@ function DetailPage({ onToggleDone, onDelete }) {
         });
         setComplaint(res.data);
       } catch (err) {
-        setError("فشل جلب الشكوي من السيرفر");
+        if (err.response?.status === 404) {
+          setComplaint(null);
+        } else if (err.response?.status === 403) {
+          setError("غير مسموح لك بعرض هذه الشكوى");
+        } else {
+          setError("فشل جلب الشكوى من السيرفر");
+        }
       } finally {
         setLoading(false);
       }
     }
+
     getComplaint();
   }, [id, token]);
 
-  if (loading)
+  const handleToggleDone = async () => {
+    try {
+      const res = await axios.patch(
+        `http://localhost:3000/complaints/${id}`,
+        {},
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+      setComplaint(res.data);
+    } catch (err) {
+      setError("فشل تحديث حالة الشكوى");
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      await axios.delete(`http://localhost:3000/complaints/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      navigate("/");
+    } catch (err) {
+      setError("فشل حذف الشكوى");
+    }
+  };
+
+  if (loading) {
     return (
       <div className="page" dir="rtl">
         <p>جاري تحميل الشكوى...</p>
       </div>
     );
-  if (error)
+  }
+
+  if (error) {
     return (
       <div className="page" dir="rtl">
         <p style={{ color: "red" }}>{error}</p>
+        <Link to="/" className="link-btn">
+          رجوع للشكاوى
+        </Link>
       </div>
     );
+  }
+
   if (!complaint) {
     return (
       <div className="page" dir="rtl">
@@ -62,13 +107,13 @@ function DetailPage({ onToggleDone, onDelete }) {
           {isAdmin && (
             <button
               className={`toggle ${complaint.done ? "done" : ""}`}
-              onClick={() => onToggleDone(complaint.id)}
+              onClick={handleToggleDone}
             >
               {complaint.done ? "رجّعها" : "اتحلت"}
             </button>
           )}
           {canDelete && (
-            <button className="del" onClick={() => onDelete(complaint.id)}>
+            <button className="del" onClick={handleDelete}>
               حذف
             </button>
           )}

@@ -44,7 +44,7 @@ async function getComplaintById(req, res, next) {
   const { id } = req.params;
   try {
     const complaints = await pool.query(
-      "SELECT * FROM complaints WHERE id = $1 RETURNING *",
+      "SELECT * FROM complaints WHERE id = $1",
       [id],
     );
     if (complaints.rows.length === 0) {
@@ -116,6 +116,7 @@ async function deleteComplaint(req, res, next) {
 
 module.exports = {
   getComplaints,
+  getComplaintById,
   postComplaint,
   patchComplaint,
   deleteComplaint,

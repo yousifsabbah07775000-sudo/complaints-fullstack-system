@@ -123,6 +123,8 @@ function App() {
                 loading={loading}
                 error={error}
                 complaints={complaints}
+                page={page}
+                setPage={setPage}
               />
             ) : (
               <Navigate to="/login" />
@@ -131,17 +133,7 @@ function App() {
         />
         <Route
           path="/complaint/:id"
-          element={
-            token ? (
-              <DetailPage
-                complaints={complaints}
-                onDelete={deleteComplaint}
-                onToggleDone={toggleDone}
-              />
-            ) : (
-              <Navigate to="/login" />
-            )
-          }
+          element={token ? <DetailPage /> : <Navigate to="/login" />}
         />
         <Route
           path="/done"

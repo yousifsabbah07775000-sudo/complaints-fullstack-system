@@ -1,7 +1,6 @@
 import { useContext } from "react";
 import { ComplaintsContext } from "../ComplaintsContext";
-function FilterBar({ value, onChange }) {
-  const {setPage} = useContext(ComplaintsContext);
+function FilterBar({ value, onChange, setPage}) {
   return (
     <div className="filters">
       <button

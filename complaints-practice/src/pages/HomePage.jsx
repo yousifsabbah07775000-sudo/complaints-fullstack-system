@@ -4,7 +4,6 @@ import ComplaintForm from "../components/ComplaintForm";
 import ComplaintList from "../components/ComplaintList";
 import FilterBar from "../components/FilterBar";
 import { AuthContext } from "../AuthContext";
-import { ComplaintsContext } from "../ComplaintsContext";
 function HomePage({
   onAdd,
   filter,
@@ -12,9 +11,10 @@ function HomePage({
   loading,
   error,
   complaints,
+  page,
+  setPage,
 }) {
   const { user, logout } = useContext(AuthContext);
-  const [page, setPage] = useState(1);
   return (
     <div className="page" dir="rtl">
       <div className="page-head" style={{ marginBottom: "16px" }}>
@@ -29,7 +29,7 @@ function HomePage({
         </button>
       </div>
       <ComplaintForm onAdd={onAdd} />
-      <FilterBar value={filter} onChange={onFilterChange} />
+      <FilterBar value={filter} onChange={onFilterChange} setPage={setPage} />
 
       {loading ? (
         <p>جاري تحميل الشكاوى...</p>

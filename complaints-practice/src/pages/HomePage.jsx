@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import ComplaintForm from "../components/ComplaintForm";
 import ComplaintList from "../components/ComplaintList";
@@ -14,7 +14,7 @@ function HomePage({
   complaints,
 }) {
   const { user, logout } = useContext(AuthContext);
-  const { page, setPage } = useContext(ComplaintsContext);
+  const [page, setPage] = useState(1);
   return (
     <div className="page" dir="rtl">
       <div className="page-head" style={{ marginBottom: "16px" }}>

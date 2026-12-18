@@ -23,7 +23,6 @@ function App() {
   params.append("page", page);
   params.append("limit", 5);
 
-
   const queryString = params.toString();
   const url = queryString
     ? `http://localhost:3000/complaints?${queryString}`
@@ -106,8 +105,6 @@ function App() {
       value={{
         onDelete: deleteComplaint,
         onToggleDone: toggleDone,
-        page: page,
-        setPage: setPage,
       }}
     >
       <Routes>
@@ -125,9 +122,7 @@ function App() {
                 onFilterChange={setFilter}
                 loading={loading}
                 error={error}
-                complaints={visible}
-                page={page}
-                setPage={setPage}
+                complaints={complaints}
               />
             ) : (
               <Navigate to="/login" />
@@ -150,17 +145,7 @@ function App() {
         />
         <Route
           path="/done"
-          element={
-            token ? (
-              <DonePage
-                complaints={complaints.filter((c) => c.done)}
-                page={page}
-                setPage={setPage}
-              />
-            ) : (
-              <Navigate to="/login" />
-            )
-          }
+          element={token ? <DonePage /> : <Navigate to="/login" />}
         />
       </Routes>
     </ComplaintsContext.Provider>

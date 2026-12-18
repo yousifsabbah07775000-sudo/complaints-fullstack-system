@@ -39,7 +39,24 @@ async function getComplaints(req, res, next) {
   }
 }
 
-async function postComplaint(req, res) {
+async function getComplaintById(req, res, next) {
+  const { role } = req.userToken;
+  const { id } = req.params;
+  try {
+    const complaints = await pool.query(
+      "SELECT * FROM complaints WHERE id = $1 RETURNING *",
+      [id],
+    );
+    if (complaints.rows.length === 0) {
+      return res.status(404).json({ error: "Not found" });
+    }
+    res.status(200).json(complaints.rows[0]);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function postComplaint(req, res, next) {
   const { id } = req.userToken;
   const { name, text } = req.body;
   const date = new Date().toLocaleDateString("ar-EG");
@@ -54,7 +71,7 @@ async function postComplaint(req, res) {
   }
 }
 
-async function patchComplaint(req, res) {
+async function patchComplaint(req, res, next) {
   const { role } = req.userToken;
   const { id } = req.params;
   try {
@@ -74,7 +91,7 @@ async function patchComplaint(req, res) {
   }
 }
 
-async function deleteComplaint(req, res) {
+async function deleteComplaint(req, res, next) {
   const { id: user_id, role } = req.userToken;
   const { id } = req.params;
   try {
@@ -103,3 +120,5 @@ module.exports = {
   patchComplaint,
   deleteComplaint,
 };
+
+

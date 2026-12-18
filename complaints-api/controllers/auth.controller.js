@@ -33,7 +33,7 @@ async function register(req, res, next) {
   }
 }
 
-async function login(req, res) {
+async function login(req, res, next) {
   const { email, password } = req.body;
   if (!email?.trim() || !password?.trim()) {
     return res.status(400).json({ error: "يجب ملء جميع حقول تسجيل الدخول" });

@@ -40,8 +40,9 @@ async function getComplaints(req, res, next) {
 }
 
 async function getComplaintById(req, res, next) {
-  const { role } = req.userToken;
+  const { id: user_id, role } = req.userToken;
   const { id } = req.params;
+
   try {
     const complaints = await pool.query(
       "SELECT * FROM complaints WHERE id = $1",
@@ -49,6 +50,9 @@ async function getComplaintById(req, res, next) {
     );
     if (complaints.rows.length === 0) {
       return res.status(404).json({ error: "Not found" });
+    }
+    if (complaints.rows[0].user_id !== user_id && role !== "admin") {
+      return res.status(403).json({ error: "Not your complaint" });
     }
     res.status(200).json(complaints.rows[0]);
   } catch (err) {
@@ -121,5 +125,3 @@ module.exports = {
   patchComplaint,
   deleteComplaint,
 };
-
-

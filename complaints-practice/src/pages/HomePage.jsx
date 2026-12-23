@@ -11,6 +11,7 @@ function HomePage({
   loading,
   error,
   complaints,
+  total,
   page,
   setPage,
 }) {
@@ -46,7 +47,7 @@ function HomePage({
         <span>صفحة {page}</span>
 
         <button
-          disabled={complaints.length < 5}
+          disabled={page * 5 >= total}
           onClick={() => setPage((p) => p + 1)}
         >
           التالي

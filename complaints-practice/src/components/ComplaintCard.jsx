@@ -16,7 +16,7 @@ function ComplaintCard({ complaint }) {
         <Link to={`/complaint/${complaint.id}`} className="link-btn">
           <strong>{complaint.name}</strong>
         </Link>
-        <span className="date">{complaint.date}</span>
+        <span className="date">{new Date(c.created_at).toLocaleDateString("ar_EG")}</span>
       </div>
       <p>{complaint.text}</p>
       <div className="actions">

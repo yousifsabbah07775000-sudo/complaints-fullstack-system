@@ -102,7 +102,7 @@ function DetailPage() {
       <div className="card item">
         <h1>{complaint.name}</h1>
         <p>{complaint.text}</p>
-        <p className="date">{complaint.date}</p>
+        <p className="date">{new Date(c.created_at).toLocaleDateString("ar_EG")}</p>
         <div className="actions">
           {isAdmin && (
             <button

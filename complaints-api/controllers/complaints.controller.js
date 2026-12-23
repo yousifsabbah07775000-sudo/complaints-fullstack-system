@@ -22,18 +22,28 @@ async function getComplaints(req, res, next) {
   }
 
   let query = "SELECT * FROM complaints";
-  if (conditions.length > 0) {
-    query += " WHERE " + conditions.join(" AND ");
-  }
+
+  const countValues = [...values];
+
+  const whereClause =
+    conditions.length > 0 ? " WHERE " + conditions.join(" AND ") : "";
+  query += whereClause;
+
   values.push(limitNum);
   query += ` ORDER BY id DESC LIMIT $${values.length}`;
 
   values.push(offset);
   query += ` OFFSET $${values.length}`;
 
+  const countQuery = "SELECT COUNT(*) FROM complaints" + whereClause;
+
   try {
     const complaints = await pool.query(query, values);
-    res.json(complaints.rows);
+    const total = await pool.query(countQuery, countValues);
+    res.json({
+      complaints: complaints.rows,
+      total: Number(total.rows[0].count),
+    });
   } catch (err) {
     next(err);
   }
@@ -63,11 +73,10 @@ async function getComplaintById(req, res, next) {
 async function postComplaint(req, res, next) {
   const { id } = req.userToken;
   const { name, text } = req.body;
-  const date = new Date().toLocaleDateString("ar-EG");
   try {
     const newComplaints = await pool.query(
-      "INSERT INTO complaints (name, text, date, user_id) VALUES ($1, $2, $3, $4) RETURNING *",
-      [name || "بدون اسم", text, date, id],
+      "INSERT INTO complaints (name, text, user_id) VALUES ($1, $2, $3) RETURNING *",
+      [name || "بدون اسم", text, id],
     );
     res.status(201).json(newComplaints.rows[0]);
   } catch (err) {
@@ -108,10 +117,7 @@ async function deleteComplaint(req, res, next) {
     if (result.rows[0].user_id !== user_id && role !== "admin") {
       return res.status(403).json({ error: "Not Your Complaint To Delete" });
     }
-    const newComplaints = await pool.query(
-      "DELETE FROM complaints WHERE id = $1 RETURNING *",
-      [id],
-    );
+    await pool.query("DELETE FROM complaints WHERE id = $1", [id]);
     res.json({ message: "Deleted successfully" });
   } catch (err) {
     next(err);

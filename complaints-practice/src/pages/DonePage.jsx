@@ -7,6 +7,7 @@ function DonePage() {
   const { token } = useContext(AuthContext);
   const [donePage, setDonePage] = useState(1);
   const [complaints, setComplaints] = useState([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -22,7 +23,8 @@ function DonePage() {
             headers: { Authorization: `Bearer ${token}` },
           },
         );
-        setComplaints(res.data);
+        setComplaints(res.data.complaints);
+        setTotal(res.data.total);
       } catch (err) {
         setError("فشل جلب الشكاوى من السيرفر");
       } finally {
@@ -50,7 +52,7 @@ function DonePage() {
           <div className="card item" key={c.id}>
             <strong>{c.name}</strong>
             <p>{c.text}</p>
-            <span className="date">{c.date}</span>
+            <span className="date">{new Date(c.created_at).toLocaleDateString("ar_EG")}</span>
           </div>
         ))
       )}
@@ -66,7 +68,7 @@ function DonePage() {
         <span>صفحة {donePage}</span>
 
         <button
-          disabled={complaints.length < 5 || loading}
+          disabled={page * 5 >= total}
           onClick={() => setDonePage((p) => p + 1)}
         >
           التالي

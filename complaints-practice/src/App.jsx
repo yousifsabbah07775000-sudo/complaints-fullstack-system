@@ -10,6 +10,7 @@ import axios from "axios";
 
 function App() {
   const [complaints, setComplaints] = useState([]);
+  const [total, setTotal] = useState(0);
   const [filter, setFilter] = useState("all");
   const [page, setPage] = useState(1);
   const { token, logout } = useContext(AuthContext);
@@ -43,7 +44,8 @@ function App() {
         const res = await axios.get(url, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        setComplaints(res.data);
+        setComplaints(res.data.complaints);
+        setTotal(res.data.total);
       } catch (err) {
         if (err.response?.status === 401 || err.response?.status === 403) {
           logout();
@@ -125,6 +127,7 @@ function App() {
                 complaints={complaints}
                 page={page}
                 setPage={setPage}
+                total = {total}
               />
             ) : (
               <Navigate to="/login" />

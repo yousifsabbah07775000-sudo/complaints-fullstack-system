@@ -2,10 +2,8 @@ const pool = require("../db");
 
 async function getComplaints(req, res, next) {
   const { id, role } = req.userToken;
-  const { done, page = 1, limit = 5 } = req.query;
+  const { done, page, limit } = req.query;
 
-  const pageNum = Number(page);
-  const limitNum = Number(limit);
   const offset = (pageNum - 1) * limitNum;
 
   const conditions = [];

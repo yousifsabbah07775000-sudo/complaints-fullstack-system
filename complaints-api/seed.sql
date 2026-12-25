@@ -9,13 +9,16 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS complaints (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) DEFAULT 'بدون اسم',
-    text TEXT NOT NULL,
-    date VARCHAR(50) NOT NULL,
+      text TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     done BOOLEAN NOT NULL DEFAULT FALSE,
     user_id INTEGER REFERENCES users(id) ON DELETE CASCADE
 );
 
-INSERT INTO complaints (name, text, date, user_id)
+
+
+INSERT INTO complaints (name, text, user_id)
 VALUES
-    ('أحمد محمد', 'انقطاع الإضاءة في الدور الثالث', '١٢/١٢/٢٠٢٦', NULL),
-    ('بدون اسم', 'إزعاج مستمر بعد منتصف الليل', '١١/١٢/٢٠٢٦', NULL);
+('أحمد محمد', 'انقطاع الإضاءة في الدور الثالث', NULL),
+('بدون اسم', 'إزعاج مستمر بعد منتصف الليل', NULL);
+

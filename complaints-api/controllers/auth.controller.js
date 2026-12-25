@@ -4,16 +4,6 @@ const bcrypt = require("bcrypt");
 
 async function register(req, res, next) {
   const { name, email, password } = req.body;
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!name?.trim() || !email?.trim() || !password?.trim()) {
-    return res.status(400).json({ error: "يجب ملء جميع حقول انشاء حساب" });
-  }
-  if (!emailRegex.test(email)) {
-    return res.status(400).json({ error: "يجب ادخال بريد الكتروني صحيح" });
-  }
-  if (password.length < 6) {
-    return res.status(400).json({ error: "يجب انشاء كلمة سر قوية" });
-  }
 
   const password_hash = await bcrypt.hash(password, 10);
   try {
@@ -35,9 +25,6 @@ async function register(req, res, next) {
 
 async function login(req, res, next) {
   const { email, password } = req.body;
-  if (!email?.trim() || !password?.trim()) {
-    return res.status(400).json({ error: "يجب ملء جميع حقول تسجيل الدخول" });
-  }
   try {
     const result = await pool.query("SELECT * FROM users WHERE email = $1", [
       email,
